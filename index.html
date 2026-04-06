@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestalt Principles: The Doctor's Perspective</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0fdfa; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Shapes for the game */
+        .circle-dashed {
+            width: 150px; height: 150px;
+            border: 8px dashed #0d9488;
+            border-radius: 50%;
+            margin: 0 auto;
+        }
+        .optical-illusion {
+            width: 150px; height: 150px;
+            background: linear-gradient(45deg, #0d9488 25%, transparent 25%, transparent 75%, #0d9488 75%, #0d9488),
+                        linear-gradient(45deg, #0d9488 25%, transparent 25%, transparent 75%, #0d9488 75%, #0d9488);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-gray-800">
+
+    <div id="app" class="max-w-2xl w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-teal-100 fade-in">
+        <!-- Content will be injected here via JavaScript -->
+    </div>
+
+    <script>
+        // Game Data & State
+        const gameData = [
+            {
+                id: 'intro',
+                title: "Welcome to Behavioral Sciences",
+                text: "Hey everyone, Junaid Ghazali here. Before we dive into the Biopsychosocial model, we need to understand how our brains process information. Gestalt psychology tells us that 'the whole is greater than the sum of its parts.' Let's see how this applies to your medical training.",
+                buttonText: "Start the Simulation",
+                type: 'info'
+            },
+            {
+                id: 'proximity',
+                title: "1. The Law of Proximity",
+                concept: "We tend to group objects that are close to each other.",
+                visual: `
+                    <div class="grid grid-cols-3 gap-x-12 gap-y-2 w-48 mx-auto my-6">
+                        <div class="w-6 h-6 bg-teal-600 rounded-full"></div><div class="w-6 h-6 bg-teal-600 rounded-full"></div><div class="w-6 h-6 bg-teal-600 rounded-full"></div>
+                        <div class="w-6 h-6 bg-teal-600 rounded-full"></div><div class="w-6 h-6 bg-teal-600 rounded-full"></div><div class="w-6 h-6 bg-teal-600 rounded-full"></div>
+                        <div class="w-6 h-6 bg-teal-600 rounded-full"></div><div class="w-6 h-6 bg-teal-600 rounded-full"></div><div class="w-6 h-6 bg-teal-600 rounded-full"></div>
+                    </div>
+                `,
+                question: "When you look at the dots above, what is your brain naturally seeing first?",
+                options: [
+                    { text: "Just 9 random dots.", correct: false, feedback: "Look closer. Because of the spacing, your brain is organizing them." },
+                    { text: "Three vertical columns.", correct: true, feedback: "Exactly. The dots are closer vertically than horizontally, so your brain groups them into columns." },
+                    { text: "Three horizontal rows.", correct: false, feedback: "Notice the spacing. The vertical gaps are much smaller than the horizontal gaps." }
+                ],
+                medicalLink: "Clinical Application: If a patient presents with a fever, a cough, and chest pain all on the same day (proximity in time), your brain naturally groups them into a single respiratory syndrome rather than three unrelated diseases."
+            },
+            {
+                id: 'similarity',
+                title: "2. The Law of Similarity",
+                concept: "We tend to group objects that share similar visual characteristics.",
+                visual: `
+                    <div class="grid grid-cols-4 gap-4 w-64 mx-auto my-6">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full"></div><div class="w-8 h-8 bg-teal-600 rounded-sm"></div><div class="w-8 h-8 bg-blue-500 rounded-full"></div><div class="w-8 h-8 bg-teal-600 rounded-sm"></div>
+                        <div class="w-8 h-8 bg-blue-500 rounded-full"></div><div class="w-8 h-8 bg-teal-600 rounded-sm"></div><div class="w-8 h-8 bg-blue-500 rounded-full"></div><div class="w-8 h-8 bg-teal-600 rounded-sm"></div>
+                    </div>
+                `,
+                question: "How are you mentally organizing these shapes?",
+                options: [
+                    { text: "By columns of similar shapes/colors.", correct: true, feedback: "Spot on. Your brain ignores the rows and groups the identical items together." },
+                    { text: "By horizontal rows.", correct: false, feedback: "Try again. Do the rows look cohesive, or do the vertical columns share more traits?" },
+                    { text: "I just see a checkerboard.", correct: false, feedback: "While it alternates, your brain strongly prefers grouping the exact same shapes together." }
+                ],
+                medicalLink: "Clinical Application: In Histology, you'll look at tissue samples under a microscope. The principle of similarity is what allows you to instantly recognize a cluster of abnormal cancer cells hiding among normal tissue."
+            },
+            {
+                id: 'closure',
+                title: "3. The Law of Closure",
+                concept: "Our brains prefer complete shapes, so we automatically fill in the missing gaps.",
+                visual: `
+                    <div class="my-8">
+                        <div class="circle-dashed"></div>
+                    </div>
+                `,
+                question: "What shape do you see above?",
+                options: [
+                    { text: "A bunch of disconnected curved lines.", correct: false, feedback: "Technically true, but that's not how your brain interprets it at first glance." },
+                    { text: "A circle.", correct: true, feedback: "Yes! Even though the lines are broken, your mind fills in the blanks to create a whole shape." }
+                ],
+                medicalLink: "Clinical Application: Patients rarely give you a perfect, textbook history. They forget details or describe things poorly. You use 'closure' to fill in the missing gaps of their clinical picture to make a diagnosis."
+            },
+            {
+                id: 'figure_ground',
+                title: "4. Figure-Ground Relationship",
+                concept: "We instinctively separate a visual field into a main object (figure) and its background (ground).",
+                visual: `
+                    <div class="my-8 relative w-48 h-48 mx-auto bg-gray-800 rounded-xl flex items-center justify-center overflow-hidden">
+                        <!-- Vase / Faces illusion abstraction -->
+                        <div class="w-24 h-48 bg-teal-50 absolute left-0" style="clip-path: polygon(0 0, 100% 0, 70% 20%, 80% 40%, 60% 50%, 80% 60%, 70% 80%, 100% 100%, 0 100%);"></div>
+                        <div class="w-24 h-48 bg-teal-50 absolute right-0" style="clip-path: polygon(100% 0, 0 0, 30% 20%, 20% 40%, 40% 50%, 20% 60%, 30% 80%, 0 100%, 100% 100%);"></div>
+                    </div>
+                `,
+                question: "What do you focus on first in the box above?",
+                options: [
+                    { text: "The dark central vase/pillar shape.", correct: true, feedback: "You made the dark area the 'Figure' and the light areas the 'Ground'." },
+                    { text: "The two light-colored profiles facing each other.", correct: true, feedback: "You made the light areas the 'Figure' and the dark area the 'Ground'." }
+                ],
+                medicalLink: "Clinical Application: When a patient is talking, their main complaint is your 'Figure'. But you must also pay attention to the 'Ground'—their body language, socioeconomic background, and mental state. Shifting your focus between both makes you a holistic physician."
+            },
+            {
+                id: 'conclusion',
+                title: "The Big Picture",
+                text: "Great job. You've just experienced how your brain naturally organizes chaos into meaning. Medicine isn't just about memorizing anatomy; it's about recognizing patterns in human behavior and disease.<br><br>Keep this in mind when you read the Biopsychosocial model in your textbook. A patient isn't just a diseased gallbladder (a part). They are a biological, psychological, and social whole.",
+                buttonText: "Restart Game",
+                type: 'info'
+            }
+        ];
+
+        let currentIndex = 0;
+        const app = document.getElementById('app');
+
+        function render() {
+            const currentData = gameData[currentIndex];
+            let html = '';
+
+            if (currentData.type === 'info') {
+                html = `
+                    <div class="p-8 text-center fade-in">
+                        <div class="w-20 h-20 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        </div>
+                        <h1 class="text-3xl font-bold text-gray-900 mb-4">${currentData.title}</h1>
+                        <p class="text-lg text-gray-600 leading-relaxed mb-8">${currentData.text}</p>
+                        <button onclick="nextStep()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors shadow-md">
+                            ${currentData.buttonText}
+                        </button>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="p-8 fade-in">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-teal-800">${currentData.title}</h2>
+                            <span class="text-sm font-medium text-gray-400">Concept ${currentIndex} of 4</span>
+                        </div>
+                        <p class="text-gray-600 mb-6 italic">${currentData.concept}</p>
+                        
+                        <div class="bg-gray-50 rounded-xl p-6 mb-6 flex justify-center border border-gray-100">
+                            ${currentData.visual}
+                        </div>
+
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">${currentData.question}</h3>
+                        
+                        <div class="space-y-3" id="options-container">
+                            ${currentData.options.map((opt, i) => `
+                                <button onclick="handleAnswer(${i})" class="w-full text-left p-4 rounded-lg border border-gray-200 hover:border-teal-500 hover:bg-teal-50 transition-all font-medium text-gray-700">
+                                    ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div id="feedback-container" class="hidden mt-6 p-5 rounded-lg">
+                            <p id="feedback-text" class="font-medium mb-3"></p>
+                            <div class="bg-white/50 p-4 rounded bg-teal-50 border border-teal-100">
+                                <p class="text-sm text-teal-900 font-semibold mb-1">👨‍⚕️ Dr. Ghazali's Note:</p>
+                                <p class="text-sm text-teal-800">${currentData.medicalLink}</p>
+                            </div>
+                            <button onclick="nextStep()" class="mt-5 w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-lg transition-colors">
+                                Next Concept &rarr;
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            app.innerHTML = html;
+        }
+
+        window.handleAnswer = function(index) {
+            const currentData = gameData[currentIndex];
+            const option = currentData.options[index];
+            
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackText = document.getElementById('feedback-text');
+
+            // Disable buttons after selection
+            optionsContainer.style.opacity = '0.5';
+            optionsContainer.style.pointerEvents = 'none';
+
+            feedbackContainer.classList.remove('hidden');
+            feedbackContainer.classList.add('fade-in');
+
+            if (option.correct) {
+                feedbackContainer.classList.add('bg-green-50', 'border', 'border-green-200');
+                feedbackText.innerHTML = `✅ <strong>Correct!</strong> ${option.feedback}`;
+                feedbackText.classList.add('text-green-800');
+            } else {
+                feedbackContainer.classList.add('bg-orange-50', 'border', 'border-orange-200');
+                feedbackText.innerHTML = `💡 <strong>Almost.</strong> ${option.feedback}`;
+                feedbackText.classList.add('text-orange-800');
+            }
+        };
+
+        window.nextStep = function() {
+            if (currentIndex < gameData.length - 1) {
+                currentIndex++;
+            } else {
+                currentIndex = 0; // Reset
+            }
+            render();
+        };
+
+        // Initialize game
+        render();
+    </script>
+</body>
+</html>
